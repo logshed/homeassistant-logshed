@@ -5,7 +5,7 @@ All notable changes to the LogShed Home Assistant integration will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] - 2026-11-30
 
 ### Added
 - Longest Silent Source sensor: the name of the configured source (host alias or enabled Docker host) that has been silent longest, so its history is a timeline of names. A source with no log since LogShed 1.4.0 started counts as silent longest; a host alias on a Docker host's address is left out of the ranking, since the Docker host stands for that machine. Attributes: when that source last sent a log (`last_seen`), whether it has sent none (`silent_since_start`), the number of sources and every source's last-seen time. Needs LogShed 1.4.0.
