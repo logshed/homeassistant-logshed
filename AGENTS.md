@@ -60,6 +60,7 @@ homeassistant-logshed/
 |   |-- test_init.py             # Setup and unload lifecycle tests
 |   |-- test_sensor.py           # Sensor state & extra attribute verification
 |   |-- test_services.py         # Service call execution tests
+|   |-- test_services_yaml.py    # services.yaml parses (hassfest needs it)
 |   |-- test_switch.py           # Switch control tests
 |   `-- test_update.py           # Update entity tests
 |-- CHANGELOG.md                 # Project version changelog (Keep a Changelog)
@@ -131,6 +132,7 @@ homeassistant-logshed/
 
 ## 5. Testing & Verification
 
+- Commands (the Test workflow, `.github/workflows/test.yml`, runs all three): `.venv/bin/ruff check .`, `.venv/bin/ruff format --check .` (`.venv/bin/ruff format .` fixes it) and `.venv/bin/pytest`. CI installs the test tools with `pip install .[test]`.
 - Tests live in `tests/` and use `pytest-homeassistant-custom-component`.
 - Mock external network calls with `aiohttp` mocking fixtures or `unittest.mock`.
 - Ensure tests cover:
