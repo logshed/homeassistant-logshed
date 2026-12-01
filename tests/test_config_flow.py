@@ -19,7 +19,6 @@ from custom_components.logshed.api import (
 from custom_components.logshed.const import (
     CONF_API_TOKEN,
     CONF_MAINTENANCE_DURATION,
-    CONF_MAINTENANCE_LOG_HANDLING,
     CONF_SCAN_INTERVAL,
     CONF_VERIFY_SSL,
     DOMAIN,
@@ -71,7 +70,6 @@ async def test_user_flow_success(hass: HomeAssistant, mock_metrics: LogShedMetri
         }
         assert result2["options"] == {
             CONF_MAINTENANCE_DURATION: 60,
-            CONF_MAINTENANCE_LOG_HANDLING: "silence_alerts",
         }
         assert result2["result"].unique_id == MOCK_INSTANCE_ID
 
@@ -356,13 +354,11 @@ async def test_options_flow(hass: HomeAssistant, mock_config_entry: MockConfigEn
         {
             CONF_SCAN_INTERVAL: 15,
             CONF_MAINTENANCE_DURATION: 120,
-            CONF_MAINTENANCE_LOG_HANDLING: "drop_errors",
         },
     )
     assert result2["type"] == FlowResultType.CREATE_ENTRY
     assert mock_config_entry.options[CONF_SCAN_INTERVAL] == 15
     assert mock_config_entry.options[CONF_MAINTENANCE_DURATION] == 120
-    assert mock_config_entry.options[CONF_MAINTENANCE_LOG_HANDLING] == "drop_errors"
 
 
 async def test_options_flow_default_fallback(hass: HomeAssistant) -> None:
@@ -389,10 +385,8 @@ async def test_options_flow_default_fallback(hass: HomeAssistant) -> None:
         {
             CONF_SCAN_INTERVAL: 45,
             CONF_MAINTENANCE_DURATION: 30,
-            CONF_MAINTENANCE_LOG_HANDLING: "silence_alerts",
         },
     )
     assert result2["type"] == FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_SCAN_INTERVAL] == 45
     assert entry.options[CONF_MAINTENANCE_DURATION] == 30
-    assert entry.options[CONF_MAINTENANCE_LOG_HANDLING] == "silence_alerts"

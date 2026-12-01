@@ -94,7 +94,8 @@ def async_setup_services(hass: HomeAssistant) -> None:
         entries = _get_target_entries(hass, call)
         duration_minutes: int = call.data["duration_minutes"]
         reason: str = call.data["reason"]
-        log_handling: str = call.data["log_handling"]
+        # Deprecated log_handling is accepted silently so existing automations keep working.
+        log_handling: str = LOG_HANDLING_SILENCE_ALERTS
         target_app: str | None = call.data.get("target_app") or None
         target_host: str | None = call.data.get("target_host") or None
 

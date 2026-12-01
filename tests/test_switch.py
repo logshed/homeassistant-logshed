@@ -237,3 +237,33 @@ async def test_switch_turn_off_reports_a_scope_removed_after_setup(
     # The session was not ended on the server
     assert hass.states.get(ENTITY_ID).state == "on"
     assert not hass.config_entries.flow.async_progress_by_handler(DOMAIN)
+
+
+async def test_stored_drop_errors_option_sends_silence_alerts(
+    hass: HomeAssistant,
+    mock_api_client: LogShedApiClient,
+) -> None:
+    """An entry upgraded from 1.1.x with drop_errors in options starts a silence_alerts window."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="drop-errors-legacy",
+        title="LogShed",
+        data={
+            "host": "http://192.168.1.100:8080",
+            "api_token": "ls_live_test_token_1234567890",
+            "verify_ssl": True,
+        },
+        options={
+            "default_maintenance_duration": 45,
+            "default_maintenance_log_handling": "drop_errors",
+        },
+    )
+    await setup_integration(hass, entry, mock_api_client)
+
+    await _call(hass, "turn_on")
+
+    mock_api_client.async_enable_maintenance.assert_awaited_once_with(
+        duration_minutes=45,
+        reason="Home Assistant Quick Maintenance",
+        log_handling="silence_alerts",
+    )

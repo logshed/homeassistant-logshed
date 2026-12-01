@@ -5,6 +5,11 @@ All notable changes to the LogShed Home Assistant integration will be documented
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - Unreleased
+
+### Changed
+- Removed the **Default Maintenance Log Handling** option and the `log_handling` field from the `logshed.enable_maintenance` action UI, matching LogShed 1.5.0's deprecation of `drop_errors`. Existing automations that still pass `log_handling` and config entries with a stored `drop_errors` option keep working and start `silence_alerts` windows.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added

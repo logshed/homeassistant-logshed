@@ -106,7 +106,7 @@ async def test_enable_maintenance_service_custom_params(
     mock_api_client.async_enable_maintenance.assert_awaited_once_with(
         duration_minutes=90,
         reason="Upgrading cluster",
-        log_handling="drop_errors",
+        log_handling="silence_alerts",
         target_app="redis",
         target_host="db-node-01",
     )

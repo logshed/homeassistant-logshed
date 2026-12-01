@@ -1,6 +1,6 @@
 enable_maintenance:
   name: Enable Maintenance Window
-  description: Starts an on-demand LogShed maintenance window to silence alerts and optionally drop error logs. Returns the session ID of each window it starts.
+  description: Starts an on-demand LogShed maintenance window to silence alerts. Returns the session ID of each window it starts.
   fields:
     config_entry_id:
       name: LogShed Instance
@@ -27,27 +27,15 @@ enable_maintenance:
       required: false
       selector:
         text:
-    log_handling:
-      name: Log Handling
-      description: Silence alerts only, or silence alerts and drop error logs.
-      default: silence_alerts
-      required: false
-      selector:
-        select:
-          options:
-            - label: Silence alerts only
-              value: silence_alerts
-            - label: Silence alerts & drop error logs
-              value: drop_errors
     target_app:
       name: Target App / Container
-      description: "Optional: only this application or container. On LogShed 1.4.0 or later only its alerts are held back; on 1.3.x it only limits which errors are dropped."
+      description: "Optional: only this application or container. On LogShed 1.4.0 or later only its alerts are held back."
       required: false
       selector:
         text:
     target_host:
       name: Target Host
-      description: "Optional: only this host (name or IP). On LogShed 1.4.0 or later only its alerts are held back; on 1.3.x it only limits which errors are dropped."
+      description: "Optional: only this host (name or IP). On LogShed 1.4.0 or later only its alerts are held back."
       required: false
       selector:
         text:

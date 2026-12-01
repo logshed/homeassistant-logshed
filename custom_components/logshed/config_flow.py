@@ -17,10 +17,6 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
-    SelectOptionDict,
-    SelectSelector,
-    SelectSelectorConfig,
-    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -36,16 +32,12 @@ from .api import (
 from .const import (
     CONF_API_TOKEN,
     CONF_MAINTENANCE_DURATION,
-    CONF_MAINTENANCE_LOG_HANDLING,
     CONF_SCAN_INTERVAL,
     CONF_VERIFY_SSL,
     DEFAULT_MAINTENANCE_DURATION,
-    DEFAULT_MAINTENANCE_LOG_HANDLING,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
-    LOG_HANDLING_DROP_ERRORS,
-    LOG_HANDLING_SILENCE_ALERTS,
     MAX_MAINTENANCE_DURATION,
     MAX_SCAN_INTERVAL,
     MIN_MAINTENANCE_DURATION,
@@ -155,7 +147,6 @@ class LogShedConfigFlow(ConfigFlow, domain=DOMAIN):
                 title = f"LogShed ({metrics.server_name})"
                 options = {
                     CONF_MAINTENANCE_DURATION: normalized_data[CONF_MAINTENANCE_DURATION],
-                    CONF_MAINTENANCE_LOG_HANDLING: DEFAULT_MAINTENANCE_LOG_HANDLING,
                 }
                 return self.async_create_entry(title=title, data=normalized_data, options=options)
 
@@ -312,9 +303,6 @@ class LogShedOptionsFlowHandler(OptionsFlow):
             or self.config_entry.data.get(CONF_MAINTENANCE_DURATION)
             or DEFAULT_MAINTENANCE_DURATION
         )
-        log_handling = (
-            options.get(CONF_MAINTENANCE_LOG_HANDLING) or DEFAULT_MAINTENANCE_LOG_HANDLING
-        )
 
         schema = vol.Schema(
             {
@@ -339,24 +327,6 @@ class LogShedOptionsFlowHandler(OptionsFlow):
                         step=5,
                         unit_of_measurement="min",
                         mode=NumberSelectorMode.BOX,
-                    )
-                ),
-                vol.Required(
-                    CONF_MAINTENANCE_LOG_HANDLING,
-                    default=log_handling,
-                ): SelectSelector(
-                    SelectSelectorConfig(
-                        options=[
-                            SelectOptionDict(
-                                value=LOG_HANDLING_SILENCE_ALERTS,
-                                label="Silence alerts only",
-                            ),
-                            SelectOptionDict(
-                                value=LOG_HANDLING_DROP_ERRORS,
-                                label="Silence alerts & drop error logs",
-                            ),
-                        ],
-                        mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
             }

@@ -95,7 +95,6 @@ If LogShed moves to a new address, open the LogShed integration card, choose **R
 Click **Configure** on the LogShed integration card to adjust runtime options:
 - **Metrics Polling Interval:** 10 to 300 seconds (default: 30s).
 - **Default Maintenance Duration:** 5 to 720 minutes (default: 60m).
-- **Default Maintenance Log Handling:** Silence alerts only (`silence_alerts`) or silence alerts and drop incoming errors (`drop_errors`).
 
 ---
 
@@ -147,7 +146,7 @@ Server health sensors are in the **Diagnostic** card on the device page, so the 
 
 | Entity ID | Type | Description |
 | :--- | :--- | :--- |
-| `switch.logshed_quick_maintenance` | Switch | Quick Maintenance: starts a maintenance window with the default duration and log handling from the integration options. It is **`on`** only while that window runs; turning it off ends only that window. Windows started by `logshed.enable_maintenance`, the LogShed web UI, MCP clients or a schedule never turn it on and are never ended by it (`binary_sensor.logshed_maintenance_active` shows those). It turns off by itself when its window ends, and remembers its window across Home Assistant restarts. Needs `maintenance:write`. |
+| `switch.logshed_quick_maintenance` | Switch | Quick Maintenance: starts a maintenance window with the default duration from the integration options. It is **`on`** only while that window runs; turning it off ends only that window. Windows started by `logshed.enable_maintenance`, the LogShed web UI, MCP clients or a schedule never turn it on and are never ended by it (`binary_sensor.logshed_maintenance_active` shows those). It turns off by itself when its window ends, and remembers its window across Home Assistant restarts. Needs `maintenance:write`. |
 | `button.logshed_prune_database` | Button | Manually triggers database retention pruning and compaction. Needs `system:write`. |
 | `button.logshed_vacuum_database` | Button | Manually executes a database `VACUUM` to reclaim freelist disk pages. Needs `system:write`. |
 
@@ -167,19 +166,18 @@ Both actions take an optional `config_entry_id` (the **LogShed Instance** picker
 
 ### `logshed.enable_maintenance`
 
-Starts an on-demand maintenance session to silence alert rules and optionally drop error logs. It returns the session it started on each instance, so an automation can later end exactly that session:
+Starts an on-demand maintenance session to silence alert rules. It returns the session it started on each instance, so an automation can later end exactly that session:
 
 ```yaml
 action: logshed.enable_maintenance
 data:
   duration_minutes: 60
   reason: "Nightly backup routine"
-  log_handling: "drop_errors"
   target_app: "postgres"
 response_variable: maintenance
 ```
 
-`target_app` and `target_host` limit the session to that app, host or both. With LogShed 1.4.0 or later, the target's logs then count towards no alert rule and every other alert is still sent; without a target, every alert notification is held back. With LogShed 1.3.x, every alert is silenced either way and the target only limits which error logs `drop_errors` drops.
+`target_app` and `target_host` limit the session to that app, host or both. With LogShed 1.4.0 or later, the target's logs then count towards no alert rule and every other alert is still sent; without a target, every alert notification is held back. Existing automations that still pass `log_handling` keep working and start `silence_alerts` sessions.
 
 Response:
 
@@ -299,7 +297,7 @@ action:
 
 ### Automated Backup Maintenance Window
 
-Silence alerts and drop noisy errors while running scheduled backups. The automation ends only the session it started, so maintenance started by someone else keeps running. If the backup script fails, the session still ends on its own after `duration_minutes`.
+Silence alerts while running scheduled backups. The automation ends only the session it started, so maintenance started by someone else keeps running. If the backup script fails, the session still ends on its own after `duration_minutes`.
 
 ```yaml
 alias: "Home Lab: Nightly Backup Maintenance Window"
@@ -312,7 +310,6 @@ action:
     data:
       duration_minutes: 60
       reason: "Nightly Proxmox and Home Assistant snapshot backup"
-      log_handling: "drop_errors"
     response_variable: maintenance
   - action: script.run_nightly_backups
   - repeat:

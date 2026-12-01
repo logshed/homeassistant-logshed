@@ -16,7 +16,6 @@ from homeassistant.util import dt as dt_util
 from .api import LogShedConflict, LogShedNotFound
 from .const import (
     CONF_MAINTENANCE_DURATION,
-    CONF_MAINTENANCE_LOG_HANDLING,
     DEFAULT_MAINTENANCE_DURATION,
     DEFAULT_MAINTENANCE_LOG_HANDLING,
     DEFAULT_REQUEST_TIMEOUT,
@@ -151,16 +150,12 @@ class LogShedQuickMaintenanceSwitch(LogShedEntity, SwitchEntity, RestoreEntity):
                 data.get(CONF_MAINTENANCE_DURATION, DEFAULT_MAINTENANCE_DURATION),
             )
         )
-        log_handling = options.get(
-            CONF_MAINTENANCE_LOG_HANDLING,
-            data.get(CONF_MAINTENANCE_LOG_HANDLING, DEFAULT_MAINTENANCE_LOG_HANDLING),
-        )
 
         try:
             result = await self.coordinator.api.async_enable_maintenance(
                 duration_minutes=duration,
                 reason="Home Assistant Quick Maintenance",
-                log_handling=log_handling,
+                log_handling=DEFAULT_MAINTENANCE_LOG_HANDLING,
             )
         except LogShedConflict as err:
             raise HomeAssistantError(
