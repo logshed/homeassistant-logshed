@@ -15,7 +15,7 @@ Connects your Home Assistant instance with your self-hosted [LogShed](https://gi
 
 - **Real-time & Historical Telemetry:** Native Long-Term Statistics (LTS) for ingestion throughput (`logs/s`), rolling error statistics (1h, 24h, and 24h per severity from emergency to warning), storage metrics, and log counts.
 - **Incident & Problem Sensors:** Binary problem sensors reflecting LogShed alert rules (ideal for flashing desk lamps red or sending high-priority alerts).
-- **Automated Maintenance Integration:** Native switches and service actions (`logshed.enable_maintenance`, `logshed.disable_maintenance`) for backup hooks (Home Assistant Backups, Proxmox VE backups, restic, Borg) to silence alerts or drop error floods during scheduled backup routines.
+- **Automated Maintenance Integration:** Native switches and service actions (`logshed.enable_maintenance`, `logshed.disable_maintenance`) for backup hooks (Home Assistant Backups, Proxmox VE backups, restic, Borg) to silence alerts during scheduled backup routines.
 - **Diagnostic Controls:** On-demand database compaction (`VACUUM`) and retention pruning buttons directly within Home Assistant.
 - **Update Notifications:** An update entity shows when a newer stable LogShed release is available.
 - **Sources and Server Health:** Which configured source has been silent longest and since when, when the newest backup was made, and whether LogShed is running, upgrading its database or waiting in recovery (LogShed 1.4.0 or later for sources, backups and upgrades).

@@ -29,7 +29,6 @@ from custom_components.logshed.api import (
 from custom_components.logshed.const import (
     CONF_API_TOKEN,
     CONF_MAINTENANCE_DURATION,
-    CONF_MAINTENANCE_LOG_HANDLING,
     CONF_SCAN_INTERVAL,
     CONF_VERIFY_SSL,
     DOMAIN,
@@ -183,7 +182,6 @@ def mock_config_entry() -> MockConfigEntry:
         options={
             CONF_SCAN_INTERVAL: 30,
             CONF_MAINTENANCE_DURATION: 60,
-            CONF_MAINTENANCE_LOG_HANDLING: "silence_alerts",
         },
     )
 

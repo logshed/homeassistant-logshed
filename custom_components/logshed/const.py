@@ -21,7 +21,6 @@ CONF_API_TOKEN: Final = "api_token"
 CONF_VERIFY_SSL: Final = "verify_ssl"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_MAINTENANCE_DURATION: Final = "default_maintenance_duration"
-CONF_MAINTENANCE_LOG_HANDLING: Final = "default_maintenance_log_handling"
 
 # Default Values
 DEFAULT_VERIFY_SSL: Final = True
