@@ -16,7 +16,7 @@ Connects your Home Assistant instance with your self-hosted [LogShed](https://gi
 - **Real-time & Historical Telemetry:** Native Long-Term Statistics (LTS) for ingestion throughput (`logs/s`), rolling error statistics (1h, 24h, and 24h per severity from emergency to warning), storage metrics, and log counts.
 - **Incident & Problem Sensors:** Binary problem sensors reflecting LogShed alert rules (ideal for flashing desk lamps red or sending high-priority alerts).
 - **Automated Maintenance Integration:** Native switches and service actions (`logshed.enable_maintenance`, `logshed.disable_maintenance`) for backup hooks (Home Assistant Backups, Proxmox VE backups, restic, Borg) to silence alerts during scheduled backup routines.
-- **Diagnostic Controls:** On-demand database compaction (`VACUUM`) and retention pruning buttons directly within Home Assistant.
+- **Diagnostic Controls:** Optional (deprecated, disabled by default for new installs) database compaction (`VACUUM`) and retention pruning buttons.
 - **Update Notifications:** An update entity shows when a newer stable LogShed release is available.
 - **Sources and Server Health:** Which configured source has been silent longest and since when, when the newest backup was made, and whether LogShed is running, upgrading its database or waiting in recovery (LogShed 1.4.0 or later for sources, backups and upgrades).
 - **Diagnostics:** Download config entry diagnostics (API token and source addresses redacted) from the integration page for troubleshooting.
@@ -80,7 +80,7 @@ The button opens LogShed in the Marketplace on Home Assistant 2026.11 and later,
 | :--- | :--- |
 | `system:read` | All sensors, binary sensors and the update entity (required). |
 | `maintenance:write` | The Quick Maintenance switch and the `logshed.enable_maintenance` and `logshed.disable_maintenance` actions. Without it the switch is not created and the actions fail with a clear error. |
-| `system:write` | The Prune Database and Vacuum Database buttons. Without it they are not created. |
+| `system:write` | The deprecated Prune Database and Vacuum Database buttons (disabled by default for new installs). Without it they are not created. |
 
 ### Entity IDs
 
@@ -147,8 +147,8 @@ Server health sensors are in the **Diagnostic** card on the device page, so the 
 | Entity ID | Type | Description |
 | :--- | :--- | :--- |
 | `switch.logshed_quick_maintenance` | Switch | Quick Maintenance: starts a maintenance window with the default duration from the integration options. It is **`on`** only while that window runs; turning it off ends only that window. Windows started by `logshed.enable_maintenance`, the LogShed web UI, MCP clients or a schedule never turn it on and are never ended by it (`binary_sensor.logshed_maintenance_active` shows those). It turns off by itself when its window ends, and remembers its window across Home Assistant restarts. Needs `maintenance:write`. |
-| `button.logshed_prune_database` | Button | Manually triggers database retention pruning and compaction. Needs `system:write`. |
-| `button.logshed_vacuum_database` | Button | Manually executes a database `VACUUM` to reclaim freelist disk pages. Needs `system:write`. |
+| `button.logshed_prune_database` | Button | *(Deprecated, disabled by default)* Manually triggers database retention pruning and compaction. Needs `system:write`. LogShed runs retention cleanup automatically every night. |
+| `button.logshed_vacuum_database` | Button | *(Deprecated, disabled by default)* Manually executes a database `VACUUM` on `logs.db`. Needs `system:write`. LogShed 1.5.0 compacts sealed day files automatically after large partial deletes and compacts `logs.db` once when the pre-1.4.0 legacy table empties. |
 
 Prune and vacuum run inside the request on the LogShed server, and a vacuum of a large database can take minutes. Home Assistant waits up to 10 minutes; if LogShed has not answered by then, the error says the operation may still be running on the server.
 

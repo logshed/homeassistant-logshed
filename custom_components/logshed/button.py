@@ -18,6 +18,7 @@ PRUNE_BUTTON_DESCRIPTION = ButtonEntityDescription(
     translation_key="prune_database",
     icon="mdi:content-cut",
     entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
 )
 
 VACUUM_BUTTON_DESCRIPTION = ButtonEntityDescription(
@@ -25,6 +26,7 @@ VACUUM_BUTTON_DESCRIPTION = ButtonEntityDescription(
     translation_key="vacuum_database",
     icon="mdi:database-sync",
     entity_category=EntityCategory.DIAGNOSTIC,
+    entity_registry_enabled_default=False,
 )
 
 _TIMEOUT_MINUTES = round(LONG_OPERATION_TIMEOUT / 60)
