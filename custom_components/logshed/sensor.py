@@ -44,15 +44,34 @@ def _parse_time(value: Any) -> datetime | None:
     return dt_util.parse_datetime(value) if isinstance(value, str) else None
 
 
-def _sources_by_silence(metrics: LogShedMetrics) -> list[dict[str, Any]]:
+def _by_silence(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """
-    The sources, the longest silent first. Those with no log since LogShed 1.4.0 started come
-    first, in LogShed's order: they have been silent longest.
+    Sources, the longest silent first. Those with no last-seen time come first, in LogShed's
+    order: they have been silent longest.
     """
-    sources = metrics.sources or []
     seen = [s for s in sources if _parse_time(s["last_seen"]) is not None]
     seen.sort(key=lambda s: _parse_time(s["last_seen"]))
     return [s for s in sources if _parse_time(s["last_seen"]) is None] + seen
+
+
+def _sources_by_silence(metrics: LogShedMetrics) -> list[dict[str, Any]]:
+    """The sources, the longest silent first; those with no log since LogShed 1.4.0 started first."""
+    return _by_silence(metrics.sources or [])
+
+
+def _quiet_label(source: dict[str, Any]) -> str:
+    """A quiet source's name as LogShed's notices give it: "nas", "nas / plex", or "plex" from any host."""
+    if not source.get("app"):
+        return source["name"]
+    return source["app"] if source["kind"] == "app" else f"{source['name']} / {source['app']}"
+
+
+def _quiet_attrs(metrics: LogShedMetrics) -> dict[str, Any]:
+    quiet = _by_silence(metrics.quiet_sources or [])
+    return {
+        "names": [_quiet_label(s) for s in quiet],
+        "sources": quiet,
+    }
 
 
 def _longest_silent(metrics: LogShedMetrics) -> dict[str, Any] | None:
@@ -254,6 +273,18 @@ SENSOR_DESCRIPTIONS: tuple[LogShedSensorEntityDescription, ...] = (
         exists_fn=lambda metrics: metrics.sources is not None,
     ),
     LogShedSensorEntityDescription(
+        key="quiet_sources",
+        translation_key="quiet_sources",
+        icon="mdi:sleep",
+        state_class=SensorStateClass.MEASUREMENT,
+        # How many sources LogShed's quiet-source alert rules report quiet now; which ones are attributes
+        value_fn=lambda metrics: (
+            len(metrics.quiet_sources) if metrics.quiet_sources is not None else None
+        ),
+        extra_attrs_fn=_quiet_attrs,
+        exists_fn=lambda metrics: metrics.quiet_sources is not None,
+    ),
+    LogShedSensorEntityDescription(
         key="last_backup",
         entity_category=EntityCategory.DIAGNOSTIC,
         translation_key="last_backup",
@@ -303,7 +334,8 @@ class LogShedSensorEntity(LogShedEntity, SensorEntity):
     """Representation of a LogShed sensor."""
 
     entity_description: LogShedSensorEntityDescription
-    # Longest Silent Source's list of every source changes on most polls; keep it out of the recorder
+    # Longest Silent Source's list of every source changes on most polls (and Quiet Sources' carries
+    # last-seen times); keep it out of the recorder
     _unrecorded_attributes = frozenset({"sources"})
 
     def __init__(

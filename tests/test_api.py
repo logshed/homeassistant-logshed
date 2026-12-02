@@ -366,3 +366,33 @@ async def test_api_get_version() -> None:
     assert version.latest_version is None
     assert version.check_enabled is False
     assert version.checked_at is None
+
+
+def test_metrics_quiet_sources() -> None:
+    """LogShed 1.5.0 reports the quiet sources while a quiet-source rule is enabled; null or absent otherwise."""
+    quiet = [
+        {
+            "name": "nas",
+            "kind": "alias",
+            "app": None,
+            "last_seen": "2026-12-02T10:00:00+00:00",
+            "rules": ["Quiet"],
+        },
+        {
+            "name": "plex",
+            "kind": "app",
+            "app": "plex",
+            "last_seen": None,
+            "rules": ["Quiet", "Apps"],
+        },
+        "not a source",
+    ]
+    metrics = LogShedMetrics.from_dict({**MOCK_SYSTEM_METRICS_140_RESPONSE, "quiet_sources": quiet})
+    assert metrics.quiet_sources == quiet[:2]
+    assert (
+        LogShedMetrics.from_dict(
+            {**MOCK_SYSTEM_METRICS_140_RESPONSE, "quiet_sources": None}
+        ).quiet_sources
+        is None
+    )
+    assert LogShedMetrics.from_dict(MOCK_SYSTEM_METRICS_140_RESPONSE).quiet_sources is None

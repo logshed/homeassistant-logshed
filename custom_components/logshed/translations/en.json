@@ -122,6 +122,17 @@
           }
         }
       },
+      "quiet_sources": {
+        "name": "Quiet Sources",
+        "state_attributes": {
+          "names": {
+            "name": "Names"
+          },
+          "sources": {
+            "name": "All quiet sources"
+          }
+        }
+      },
       "last_backup": {
         "name": "Last Backup",
         "state_attributes": {

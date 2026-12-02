@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.2.0] - Unreleased
 
+### Added
+- Quiet Sources sensor: how many sources LogShed's Quiet Source alert rules report quiet now (sent no logs for a rule's window), with their names and each one's last-seen time and rules as attributes. It appears once LogShed reports it (1.5.0 with a Quiet Source rule enabled), without reloading the integration, and is separate from Longest Silent Source.
+
 ### Changed
 - Removed the **Default Maintenance Log Handling** option and the `log_handling` field from the `logshed.enable_maintenance` action UI, matching LogShed 1.5.0's deprecation of `drop_errors`. Existing automations that still pass `log_handling` and config entries with a stored `drop_errors` option keep working and start `silence_alerts` windows.
 - Deprecated the **Prune Database** and **Vacuum Database** buttons and disabled them by default for new installations (existing installations keep them enabled). LogShed 1.5.0 runs nightly retention cleanup and compacts sealed day files automatically after large partial deletes.

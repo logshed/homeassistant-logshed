@@ -142,6 +142,9 @@ class LogShedMetrics:
     # LogShed 1.4.0 and later report last_backup, None when there is no backup yet
     reports_last_backup: bool = False
     last_backup: dict[str, Any] | None = None
+    # LogShed 1.5.0 and later, with a quiet-source alert rule enabled: the sources those rules
+    # report quiet now (None when the server reports none: an older LogShed, or no such rule)
+    quiet_sources: list[dict[str, Any]] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> LogShedMetrics:
@@ -153,6 +156,7 @@ class LogShedMetrics:
         severity = data.get("severity_counts_24h") or {}
         sources = data.get("sources")
         last_backup = data.get("last_backup")
+        quiet_sources = data.get("quiet_sources")
 
         top_apps = [
             {"name": item.get("name", ""), "count": item.get("count", 0)}
@@ -216,6 +220,21 @@ class LogShedMetrics:
                     "size_bytes": int(last_backup.get("size_bytes", 0)),
                 }
                 if isinstance(last_backup, dict)
+                else None
+            ),
+            quiet_sources=(
+                [
+                    {
+                        "name": str(item.get("name", "")),
+                        "kind": str(item.get("kind", "")),
+                        "app": item.get("app"),
+                        "last_seen": item.get("last_seen"),
+                        "rules": [str(rule) for rule in item.get("rules") or []],
+                    }
+                    for item in quiet_sources
+                    if isinstance(item, dict)
+                ]
+                if isinstance(quiet_sources, list)
                 else None
             ),
         )

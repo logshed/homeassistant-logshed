@@ -420,3 +420,66 @@ async def test_server_status_while_upgrading(
     state = hass.states.get("sensor.logshed_server_status")
     assert state.state == "unreachable"
     assert "stage" not in state.attributes
+
+
+QUIET_SOURCES = [
+    {
+        "name": "nas",
+        "kind": "alias",
+        "app": None,
+        "last_seen": "2026-12-02T10:00:00+00:00",
+        "rules": ["Quiet"],
+    },
+    {
+        "name": "docker-vm",
+        "kind": "docker",
+        "app": "plex",
+        "last_seen": "2026-12-02T09:00:00+00:00",
+        "rules": ["Apps"],
+    },
+    {"name": "old-printer", "kind": "alias", "app": None, "last_seen": None, "rules": ["Quiet"]},
+]
+
+
+async def test_quiet_sources_appears_only_while_logshed_reports_it(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_api_client: LogShedApiClient,
+) -> None:
+    """No sensor until LogShed reports quiet sources (1.5.0 with a quiet-source rule), then the count."""
+    mock_api_client.async_get_system_metrics = AsyncMock(
+        return_value=LogShedMetrics.from_dict(
+            {**MOCK_SYSTEM_METRICS_140_RESPONSE, "quiet_sources": None}
+        )
+    )
+    await setup_integration(hass, mock_config_entry, mock_api_client, [Platform.SENSOR])
+    assert hass.states.get("sensor.logshed_quiet_sources") is None
+
+    mock_api_client.async_get_system_metrics = AsyncMock(
+        return_value=LogShedMetrics.from_dict(
+            {**MOCK_SYSTEM_METRICS_140_RESPONSE, "quiet_sources": QUIET_SOURCES}
+        )
+    )
+    await mock_config_entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.logshed_quiet_sources")
+    assert state.state == "3"
+    # The longest silent first, as Longest Silent Source orders its sources
+    assert state.attributes["names"] == ["old-printer", "docker-vm / plex", "nas"]
+    assert [s["rules"] for s in state.attributes["sources"]] == [["Quiet"], ["Apps"], ["Quiet"]]
+    assert "sources" in state.state_info["unrecorded_attributes"]
+    assert "names" not in state.state_info["unrecorded_attributes"]
+    # Separate from Longest Silent Source, which still ranks every configured source
+    assert hass.states.get("sensor.logshed_longest_silent_source").state == "printer"
+
+    # Every source sending again: 0, not unknown
+    mock_api_client.async_get_system_metrics = AsyncMock(
+        return_value=LogShedMetrics.from_dict(
+            {**MOCK_SYSTEM_METRICS_140_RESPONSE, "quiet_sources": []}
+        )
+    )
+    await mock_config_entry.runtime_data.coordinator.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.logshed_quiet_sources")
+    assert (state.state, state.attributes["names"]) == ("0", [])

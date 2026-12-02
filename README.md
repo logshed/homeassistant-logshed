@@ -56,7 +56,7 @@ The button opens LogShed in the Marketplace on Home Assistant 2026.11 and later,
 ## Requirements
 
 - Home Assistant **2024.12.0** or later.
-- LogShed server **1.3.0** or later. Longest Silent Source, Last Backup, and the upgrading and recovery states of Server Status need LogShed **1.4.0**.
+- LogShed server **1.3.0** or later. Longest Silent Source, Last Backup, and the upgrading and recovery states of Server Status need LogShed **1.4.0**; Quiet Sources needs LogShed **1.5.0** with a Quiet Source alert rule.
 
 ---
 
@@ -117,6 +117,7 @@ The rolling counts are gauges (`measurement`) that rise and fall as logs age out
 | `sensor.logshed_total_logs` | Total Logs | `logs` | `measurement` | Current count of stored logs in the database. |
 | `sensor.logshed_maintenance_remaining`| Maintenance Remaining| `min` | `duration` | Time remaining in the current active maintenance window. Reported in seconds and shown in whole minutes by default; change the unit in the entity settings. |
 | `sensor.logshed_longest_silent_source` | Longest Silent Source | | | The name of the configured source (a host alias or an enabled Docker host in LogShed's Settings > Sources) that has been silent longest, so its history shows which source was quietest when. A source with no log since LogShed 1.4.0 started has been silent longest of all. A host alias on a Docker host's address is left out of the ranking (LogShed counts that machine's container logs for the Docker host), but stays in `sources`. Attributes: `last_seen` (when that source last sent a log, or `null` if it has sent none), `silent_since_start` (`true` when it has sent none), `source_count` and `sources` (every source with its `name`, `kind` (`alias` for a host alias, `docker` for a Docker host), `address` and `last_seen`, the longest silent first, those with no log first of all). `sources` is not kept in the recorder. Unknown when no source is configured. Needs LogShed 1.4.0; it appears on the first poll after LogShed is upgraded. |
+| `sensor.logshed_quiet_sources` | Quiet Sources | | | How many sources LogShed's Quiet Source alert rules report quiet now: sources that sent no logs for a rule's window and none since. Unlike Longest Silent Source, it uses each rule's own window, hosts and apps, and leaves out sources LogShed does not watch or was not yet able to judge (just started, a maintenance window, a source quiet since before its rule). Attributes: `names` (each quiet source as LogShed's notices name it: `nas`, `nas / plex` for an app on a host, or `plex` for an app from any host) and `sources` (each with `name`, `kind` (`alias`, `docker`, `address` or `app`), `app`, `last_seen` and `rules`, the rules reporting it; the longest silent first). `sources` is not kept in the recorder. Needs LogShed 1.5.0; it appears on the first poll after a Quiet Source rule is enabled, and reads unknown while no such rule is enabled. |
 
 ### Diagnostic Sensors
 
@@ -248,7 +249,28 @@ entities:
 
 ### A Source Goes Quiet
 
-Get a notification when a configured source has sent nothing for an hour, or nothing at all since LogShed 1.4.0 started:
+Turn a light amber while any source LogShed watches with a Quiet Source rule (LogShed 1.5.0) has gone quiet. LogShed sends its own notice too; this puts it in the room:
+
+```yaml
+alias: "LogShed: Quiet Source Light"
+description: "Amber hallway light while LogShed reports a quiet source"
+trigger:
+  - platform: numeric_state
+    entity_id: sensor.logshed_quiet_sources
+    above: 0
+action:
+  - action: light.turn_on
+    target:
+      entity_id: light.hallway
+    data:
+      color_name: orange
+  - action: notify.persistent_notification
+    data:
+      title: "LogShed: sources quiet"
+      message: "{{ state_attr('sensor.logshed_quiet_sources', 'names') | join(', ') }}"
+```
+
+With LogShed 1.4, get a notification when a configured source has sent nothing for an hour, or nothing at all since LogShed 1.4.0 started:
 
 ```yaml
 alias: "LogShed: Source Gone Quiet"
