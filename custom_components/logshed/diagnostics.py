@@ -12,8 +12,9 @@ from .const import CONF_API_TOKEN
 from .coordinator import LogShedConfigEntry
 
 TO_REDACT = {CONF_API_TOKEN}
-# Source addresses are the user's network layout; diagnostics end up in public issues
-METRICS_TO_REDACT = {"address"}
+# Source addresses are the user's network layout; diagnostics end up in public issues. A quiet
+# source named by its address carries it in its name, so the quiet sources go whole
+METRICS_TO_REDACT = {"address", "quiet_sources"}
 
 
 async def async_get_config_entry_diagnostics(

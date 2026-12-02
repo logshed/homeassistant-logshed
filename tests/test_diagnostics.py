@@ -57,3 +57,31 @@ async def test_diagnostics_redact_source_addresses(
     assert [s["name"] for s in sources] == ["nas", "printer", "Media server"]
     assert {s["address"] for s in sources} == {"**REDACTED**"}
     assert "10.0.0.5" not in str(result)
+
+
+async def test_diagnostics_leave_out_quiet_sources(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_api_client: LogShedApiClient,
+) -> None:
+    """A quiet source named by its address carries the address in its name: the list is left out."""
+    quiet = [
+        {
+            "name": "10.0.0.77",
+            "kind": "address",
+            "app": None,
+            "last_seen": None,
+            "rules": ["Quiet"],
+        }
+    ]
+    mock_api_client.async_get_system_metrics = AsyncMock(
+        return_value=LogShedMetrics.from_dict(
+            {**MOCK_SYSTEM_METRICS_140_RESPONSE, "quiet_sources": quiet}
+        )
+    )
+    await setup_integration(hass, mock_config_entry, mock_api_client)
+
+    result = await async_get_config_entry_diagnostics(hass, mock_config_entry)
+
+    assert result["metrics"]["quiet_sources"] == "**REDACTED**"
+    assert "10.0.0.77" not in str(result)
