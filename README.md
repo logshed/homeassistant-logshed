@@ -67,7 +67,7 @@ The button opens LogShed in the Marketplace on Home Assistant 2026.11 and later,
 3. Enter your LogShed connection details:
    - **Host URL:** The base URL of your LogShed server (e.g. `http://192.168.1.100:8080`).
    - **API Token:** A LogShed API Bearer token starting with `ls_live_...`.
-     - *Recommended:* In LogShed, go to **Settings > API & MCP Access**, click **Generate Token** and choose the **Home Assistant** preset (`system:read`, `maintenance:write`, `system:write`). For sensors only, choose **Custom** and tick `system:read`. Avoid Full Access (`*`): it also lets the token read your logs and grants actions added in later LogShed versions. See the [API Token Scopes Guide](https://github.com/logshed/logshed/blob/main/docs/API_SCOPES.md).
+     - *Recommended:* In LogShed, go to **Settings > API & MCP Access**, click **Generate Token** and choose the **Home Assistant** preset (`system:read`, `maintenance:write`, `system:write`), or **Home Assistant (sensors only)** (`system:read`) if you do not need the maintenance switch or database buttons. Avoid Full Access (`*`): it also lets the token read your logs and grants actions added in later LogShed versions. See the [API Token Scopes Guide](https://github.com/logshed/logshed/blob/main/docs/API_SCOPES.md).
    - **Verify SSL Certificate:** Uncheck if using a self-signed HTTPS certificate in your home lab.
    - **Default Maintenance Duration (minutes):** Duration in minutes (5 to 720, default: 60) used when turning Quick Maintenance on.
 4. Click **Submit**. All entities will be automatically created under a single device named after the LogShed server.
