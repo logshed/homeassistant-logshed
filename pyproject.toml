@@ -1,6 +1,6 @@
 [project]
 name = "homeassistant-logshed"
-version = "1.1.0"
+version = "1.2.0"
 description = "Official Home Assistant HACS custom integration for LogShed"
 readme = "README.md"
 requires-python = ">=3.12"
